@@ -34,8 +34,6 @@ import {
 import { decodePcm24kToBuffer, floatTo16BitPcmBase64 } from "./utils/audio";
 import { apiUrl, liveWsUrl } from "./utils/api";
 import { isStopCommand } from "./utils/voiceIntelligence";
-import { directGeminiChat, getGeminiApiKey } from "./utils/geminiClient";
-import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import {
   executeHudAction,
   isSafeActionHref,
@@ -107,7 +105,6 @@ function nowTime() {
 }
 
 export default function App() {
-  const keyboardInset = useKeyboardInset();
   const [micOn, setMicOn] = useState(false);
   const [liveStatus, setLiveStatus] = useState<LiveStatus>("idle");
   const [audioLevel, setAudioLevel] = useState(0);
@@ -495,32 +492,20 @@ export default function App() {
       setSendingText(true);
       setLiveStatus("thinking");
       try {
-        const data = getGeminiApiKey()
-          ? await directGeminiChat({
-              message: cleanText,
-              image: image ? { data: image.base64, mimeType: image.mimeType } : null,
-              personality,
-              memories,
-              model: connector.geminiModel,
-              useSearchGrounding: connector.useSearchGrounding,
-            })
-          : await (async () => {
-              const res = await fetch(apiUrl("/api/chat"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  message: cleanText,
-                  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                  tzOffsetMinutes: new Date().getTimezoneOffset(),
-                  image: image ? { data: image.base64, mimeType: image.mimeType } : undefined,
-                }),
-              });
-              const payload = await res.json();
-              if (!res.ok) {
-                throw new Error(payload.error || "Failed to generate reply.");
-              }
-              return payload;
-            })();
+        const res = await fetch(apiUrl("/api/chat"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: cleanText,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            tzOffsetMinutes: new Date().getTimezoneOffset(),
+            image: image ? { data: image.base64, mimeType: image.mimeType } : undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to generate reply.");
+        }
         if (data.emotion) setEmotion(data.emotion);
         if (Array.isArray(data.memories)) setMemories(data.memories);
         const action = data.action as HudAction | undefined;
@@ -558,16 +543,7 @@ export default function App() {
         setSendingText(false);
       }
     },
-    [
-      appendMessage,
-      connector,
-      memories,
-      notify,
-      openSheetWithTab,
-      personality,
-      speakBrowserTts,
-      voiceConfig.ttsEnabled,
-    ]
+    [appendMessage, notify, openSheetWithTab, speakBrowserTts, voiceConfig.ttsEnabled]
   );
 
   const startBrowserVoiceRecognition = useCallback(
@@ -1239,7 +1215,10 @@ export default function App() {
 
   return (
     <div className="jarvis-grid-bg min-h-[100dvh] text-slate-100 overflow-x-hidden">
-      <div className="w-full max-w-[460px] md:max-w-[540px] lg:max-w-[1080px] mx-auto min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] relative">
+      <div
+        className="w-full max-w-[460px] md:max-w-[540px] lg:max-w-[1080px] mx-auto min-h-[100dvh] flex flex-col justify-between px-4 sm:px-6 pt-[max(0.875rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] relative"
+        style={keyboardInset ? { minHeight: "calc(100dvh - " + keyboardInset + "px)" } : undefined}
+      >
         {/* Top Navigation Header: Balanced Hamburger + Centered JARVIS Crest */}
         <header className="shrink-0">
           <div className="flex items-center justify-between py-2">
@@ -1268,7 +1247,7 @@ export default function App() {
         </header>
 
         {/* Main Dashboard Content */}
-        <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch lg:items-center py-5 sm:py-6">
+        <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center py-5 sm:py-6">
           {/* Primary Geometric HUD Column */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-8 sm:gap-10">
             {/* ROW 1: Balanced Navigation Stack (Left) + Hologram & MIC Unit (Right) */}
@@ -1383,7 +1362,7 @@ export default function App() {
             </section>
 
             {/* ROW 2: Sculpted Double-Bevel Command Core */}
-            <section className="w-full relative mt-auto">
+            <section className="w-full relative">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-1 left-7 w-16 h-[2px] bg-gradient-to-r from-cyan-300/90 to-transparent z-20"
