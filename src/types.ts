@@ -55,6 +55,7 @@ export interface MemoryItem {
   category: "personal" | "preferences" | "routines" | "contacts" | "notes";
   text: string;
   createdAt: string;
+  createdAtMs?: number;
 }
 
 export interface CustomSkill {

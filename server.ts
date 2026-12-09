@@ -1,3 +1,4 @@
+import { quickGreetingReply } from "./server/logic/quickGreetings.ts";
 import "dotenv/config";
 import express from "express";
 import http from "node:http";
@@ -453,6 +454,20 @@ async function startServer() {
       appendChatTurn("user", cleanMessage, "text");
     } else if (hasImage) {
       appendChatTurn("user", "Attached image", "text");
+    }
+
+    // 0. Greetings are answered in one step (port of QuickGreetings.kt)
+    if (cleanMessage && !hasImage) {
+      const greeting = quickGreetingReply(cleanMessage);
+      if (greeting) {
+        appendChatTurn("assistant", greeting, "text");
+        return res.json({
+          text: greeting,
+          emotion: getCurrentEmotion(),
+          memories: getJarvisState().memories,
+          provider: "greeting",
+        });
+      }
     }
 
     // 1. Fast command router (apps, github/vercel/cf, terminal, mcp, skills, search, remember/forget, BTC/USD/time/weather)

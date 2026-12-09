@@ -1,3 +1,4 @@
+import { pruneMemories } from "./logic/memoryRetention";
 /**
  * JARVIS Backend & Intelligence Engine
  * Architecture & modules migrated from https://github.com/jarvis799/Jarvis.git
@@ -649,10 +650,17 @@ export function addMemory(rawText: string): MemoryItem {
     category: classifyMemoryCategory(rawText),
     text: rawText.trim(),
     createdAt: new Date().toLocaleDateString(),
+    createdAtMs: Date.now(),
   };
   state.memories.push(item);
   if (state.memories.length > 80) {
     state.memories = state.memories.slice(-80);
+  }
+  // Retention policy from memory/MemoryRetention.kt: only memories older than the
+  // window go, and undated ones are never dropped.
+  const retention = pruneMemories(state.memories, { now: Date.now() });
+  if (retention.deleted > 0) {
+    state.memories = retention.kept;
   }
   saveState();
   return item;
