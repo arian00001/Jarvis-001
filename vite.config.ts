@@ -6,6 +6,11 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    build: {
+      // Older Android WebViews cannot parse the modern default output, which
+      // leaves the APK on a black screen. Transpile down so it always runs.
+      target: 'es2017',
+    },
     plugins: [
       react(),
       tailwindcss(),
