@@ -58,6 +58,7 @@ import { HudSelect } from "./HudSelect";
 import {
   apiUrl,
   getConfiguredBackendUrl,
+import { getGeminiApiKey, setGeminiApiKey } from "../utils/geminiClient";
   setConfiguredBackendUrl,
 } from "../utils/api";
 import {
@@ -231,6 +232,9 @@ export function HudSheet({
   const [backendUrlInput, setBackendUrlInput] = useState<string>(() =>
     getConfiguredBackendUrl()
   );
+  const [geminiKeyInput, setGeminiKeyInput] = useState<string>(() =>
+    getGeminiApiKey()
+  );
   const [connectorError, setConnectorError] = useState<string | null>(null);
   const [testingConnection, setTestingConnection] = useState(false);
   const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
@@ -297,6 +301,7 @@ export function HudSheet({
   useEffect(() => {
     setDraftConnector(connector);
     setBackendUrlInput(getConfiguredBackendUrl());
+    setGeminiKeyInput(getGeminiApiKey());
     setConnectorError(null);
   }, [connector, openSheet]);
 
@@ -386,6 +391,7 @@ export function HudSheet({
     }
     const prevUrl = getConfiguredBackendUrl();
     setConfiguredBackendUrl(trimmedUrl);
+    setGeminiApiKey(geminiKeyInput);
     if (trimmedUrl !== prevUrl) {
       await onRefreshState();
     }
@@ -403,6 +409,7 @@ export function HudSheet({
       return;
     }
     setConfiguredBackendUrl(trimmedUrl);
+    setGeminiApiKey(geminiKeyInput);
     const err = await onSaveConnector(draftConnector);
     if (err) {
       setConnectorError(err);
@@ -774,7 +781,7 @@ export function HudSheet({
                               : "bg-amber-950/60 border-amber-400/50 text-amber-200"
                           }`}
                         >
-                          {serverConfigured ? "Gemini Ready" : "Needs Secret Key"}
+                          {serverConfigured || geminiKeyInput.trim() ? "Gemini Ready" : "Needs Secret Key"}
                         </span>
                       </div>
                       <p className="text-xs text-slate-300/80 leading-relaxed">
@@ -851,6 +858,27 @@ export function HudSheet({
                           placeholder="Leave empty on web, or https://your-jarvis-server"
                           className="min-h-[42px] w-full px-3 py-2 rounded-xl bg-[#040d10] border border-slate-700 text-base sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
                         />
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-800/80 space-y-1.5">
+                        <label
+                          htmlFor="gemini-api-key"
+                          className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-300"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+                          <span>Gemini API Key</span>
+                        </label>
+                        <input
+                          id="gemini-api-key"
+                          type="password"
+                          value={geminiKeyInput}
+                          onChange={(e) => setGeminiKeyInput(e.target.value)}
+                          placeholder="AIza... (saved on this device)"
+                          className="min-h-[42px] w-full px-3 py-2 rounded-xl bg-[#040d10] border border-slate-700 text-base sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                        />
+                        <p className="text-[11px] text-slate-400">
+                          With a key saved, JARVIS answers straight from Gemini on this device - no server needed.
+                        </p>
                       </div>
                     </div>
 
