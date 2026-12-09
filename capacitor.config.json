@@ -1,0 +1,13 @@
+{
+  "appId": "com.jarvis.assistant",
+  "appName": "JARVIS",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#030908"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

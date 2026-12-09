@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #020809;
+    color: #f1f5f9;
+  }
+}
+
+/* Deep Obsidian & Teal Technical Grid Background */
+.jarvis-grid-bg {
+  background-color: #020809;
+  background-image:
+    radial-gradient(circle at 74% 38%, rgba(6, 182, 212, 0.16), transparent 46%),
+    radial-gradient(circle at 74% 62%, rgba(20, 184, 166, 0.12), transparent 44%),
+    radial-gradient(circle at 20% 42%, rgba(244, 63, 94, 0.08), transparent 40%),
+    linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+}
+
+/* Double-bevel chamfered container (Command Core & Dialogs) */
+.chamfer-frame {
+  clip-path: polygon(
+    18px 0%,
+    100% 0%,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    0% 100%,
+    0% 18px
+  );
+  padding: 1.25px;
+}
+
+.chamfer-frame-inner {
+  clip-path: polygon(
+    17px 0%,
+    100% 0%,
+    100% calc(100% - 17px),
+    calc(100% - 17px) 100%,
+    0% 100%,
+    0% 17px
+  );
+}
+
+/* Notched header wing badge */
+.chamfer-header-badge {
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% 50%
+  );
+}
+
+/* Asymmetric sci-fi module tabs (CONNECTER / SETTINGS / SESSION) */
+.chamfer-tab {
+  clip-path: polygon(
+    13px 0%,
+    100% 0%,
+    100% calc(100% - 13px),
+    calc(100% - 13px) 100%,
+    0% 100%,
+    0% 13px
+  );
+  padding: 1.25px;
+}
+
+.chamfer-tab-inner {
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+}
+
+/* Octagonal / beveled lens viewport for Hologram */
+.hex-viewport {
+  clip-path: polygon(
+    22px 0%,
+    calc(100% - 22px) 0%,
+    100% 22px,
+    100% calc(100% - 22px),
+    calc(100% - 22px) 100%,
+    22px 100%,
+    0% calc(100% - 22px),
+    0% 22px
+  );
+  padding: 1.5px;
+}
+
+.hex-viewport-inner {
+  clip-path: polygon(
+    21px 0%,
+    calc(100% - 21px) 0%,
+    100% 21px,
+    100% calc(100% - 21px),
+    calc(100% - 21px) 100%,
+    21px 100%,
+    0% calc(100% - 21px),
+    0% 21px
+  );
+}
+
+/* Hexagonal angled CTA shape for MIC button */
+.chamfer-cta {
+  clip-path: polygon(
+    15px 0%,
+    calc(100% - 15px) 0%,
+    100% 50%,
+    calc(100% - 15px) 100%,
+    15px 100%,
+    0% 50%
+  );
+  padding: 1.5px;
+}
+
+.chamfer-cta-inner {
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% 50%
+  );
+}
+
+/* Symmetric chamfered square & input frame geometry */
+.chamfer-chip {
+  clip-path: polygon(
+    9px 0%,
+    100% 0%,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    0% 100%,
+    0% 9px
+  );
+  padding: 1.25px;
+}
+
+.chamfer-chip-inner {
+  clip-path: polygon(
+    8px 0%,
+    100% 0%,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0% 100%,
+    0% 8px
+  );
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(4, 12, 11, 0.8);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.28);
+  border-radius: 9999px;
+}
