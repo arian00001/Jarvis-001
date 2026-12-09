@@ -37,36 +37,26 @@ function parseAction(value: any): HudAction | null {
   if (value.type === "open_sheet" && typeof value.sheet === "string") {
     return { type: "open_sheet", label, sheet: value.sheet };
   }
-  if (value.type === "open_camera") {
-    return { type: "open_camera", label };
-  }
+  if (value.type === "open_camera") return { type: "open_camera", label };
   return null;
 }
 
-export function buildSystemPrompt(
-  personality: PersonalityProfile,
-  memories: MemoryItem[]
-): string {
+export function buildSystemPrompt(personality: PersonalityProfile, memories: MemoryItem[]): string {
   const lines = [
-    "You are JARVIS, a sharp, loyal personal assistant for " + (personality.addressName || "Boss") + ".",
+    "You are JARVIS, a sharp loyal personal assistant for " + (personality.addressName || "Boss") + ".",
     personality.language === "Auto"
       ? "Answer in the language the user writes in."
       : "Answer in " + personality.language + ".",
-    "Humour: " + personality.humor + ". Sarcasm: " + personality.sarcasm + ". Reply style: " + personality.style + ".",
+    "Humour: " + personality.humor + ". Sarcasm: " + personality.sarcasm + ". Style: " + personality.style + ".",
     personality.roasting ? "Playful roasting is allowed." : "Never roast the user.",
     personality.emoji ? "Emoji are allowed." : "Do not use emoji.",
-    "Answer with JSON only, no markdown fences: {\"text\": string, \"emotion\": \"NEUTRAL\" | \"HAPPY\" | \"SOFT\" | \"MOODY\" | \"PROUD\", \"action\": null}",
-    "Set action only when the user asks to open something: {\"type\": \"open_url\", \"label\": string, \"url\": \"https://...\"} or {\"type\": \"open_sheet\", \"label\": string, \"sheet\": \"menu\" | \"connecter\" | \"settings\" | \"session\" | \"about\"}.",
+    "Reply with JSON only, no markdown: {text, emotion, action}.",
+    "emotion is one of NEUTRAL, HAPPY, SOFT, MOODY, PROUD. action is null unless the user asks to open something.",
+    "For opening something use {type: open_url, label, url} or {type: open_sheet, label, sheet} where sheet is menu, connecter, settings, session or about.",
   ];
-  if (personality.voiceMode !== "OFF") {
-    lines.push("Keep the tone warm and personal.");
-  }
-  if (personality.customPromptEnabled && personality.customPrompt.trim()) {
-    lines.push(personality.customPrompt.trim());
-  }
-  if (memories.length) {
-    lines.push("Things you remember about the user: " + memories.map((m) => m.text).join(" | "));
-  }
+  if (personality.voiceMode !== "OFF") lines.push("Keep the tone warm and personal.");
+  if (personality.customPromptEnabled && personality.customPrompt.trim()) lines.push(personality.customPrompt.trim());
+  if (memories.length) lines.push("Remembered: " + memories.map((m) => m.text).join(" | "));
   return lines.join("\n");
 }
 
@@ -78,15 +68,12 @@ export async function directGeminiChat(input: {
   model: string;
   useSearchGrounding: boolean;
 }): Promise<DirectChatReply> {
-  if (!getGeminiApiKey()) {
-    throw new Error("Add your Gemini API key in Connecter settings.");
-  }
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) throw new Error("Add your Gemini API key in Connecter settings.");
 
   const parts: any[] = [];
   if (input.message) parts.push({ text: input.message });
-  if (input.image) {
-    parts.push({ inlineData: { mimeType: input.image.mimeType, data: input.image.data } });
-  }
+  if (input.image) parts.push({ inlineData: { mimeType: input.image.mimeType, data: input.image.data } });
 
   const body: any = {
     systemInstruction: { parts: [{ text: buildSystemPrompt(input.personality, input.memories) }] },
@@ -97,19 +84,37 @@ export async function directGeminiChat(input: {
 
   const send = async (modelId: string) => {
     const res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-        modelId +
-        ":generateContent?key=" +
-        encodeURIComponent(getGeminiApiKey()),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }
+      "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent?key=" + encodeURIComponent(apiKey),
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
     );
     return { res, json: await res.json().catch(() => null) };
   };
 
-  const primaryModel = MODEL_BY_ID[input.model] || "gemini-2.5-flash";
-  let attempt = await send(sendSafe);
-  ...
+  const primary = MODEL_BY_ID[input.model] || "gemini-2.5-flash";
+  let attempt = await send(primary);
+  if (!attempt.res.ok && attempt.res.status === 400 && primary !== "gemini-2.5-flash") {
+    attempt = await send("gemini-2.5-flash");
+  }
+  if (!attempt.res.ok) {
+    const message = attempt.json?.error?.message || "Gemini request failed (" + attempt.res.status + ").";
+    throw new Error(message);
+  }
+
+  const raw = ((attempt.json?.candidates?.[0]?.content?.parts) || [])
+    .map((part: any) => part.text || "")
+    .join("")
+    .trim();
+  if (!raw) throw new Error("Gemini returned an empty answer.");
+
+  const cleaned = raw.replace(/^\x60{3}(?:json)?/i, "").replace(/\x60{3}$/i, "").trim();
+  try {
+    const parsed = JSON.parse(cleaned);
+    return {
+      text: typeof parsed?.text === "string" && parsed.text.trim() ? parsed.text.trim() : cleaned,
+      emotion: EMOTIONS.includes(parsed?.emotion) ? parsed.emotion : undefined,
+      action: parseAction(parsed?.action),
+    };
+  } catch {
+    return { text: cleaned };
+  }
+}
