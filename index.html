@@ -20,7 +20,39 @@
     />
   </head>
   <body class="bg-[#030908] text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
-    <div id="root"></div>
+    <div id="root">
+      <div
+        id="boot-fallback"
+        style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.2em;color:#67e8f9"
+      >
+        JARVIS BOOTING
+      </div>
+    </div>
+    <script>
+      (function () {
+        var root = document.getElementById("root");
+        var shown = false;
+        function show(title, detail) {
+          if (shown || !root) return;
+          shown = true;
+          root.innerHTML =
+            '<div style="padding:24px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:#fecdd3">' +
+            '<div style="color:#67e8f9;letter-spacing:.15em;margin-bottom:10px">' + title + "</div>" +
+            '<div style="color:#94a3b8;word-break:break-word">' + (detail || "") + "</div></div>";
+        }
+        window.addEventListener("error", function (e) {
+          show("JARVIS BOOT ERROR", e && (e.message || (e.error && e.error.message)));
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e && e.reason;
+          show("JARVIS BOOT ERROR", (r && (r.message || String(r))) || "Promise rejected");
+        });
+        setTimeout(function () {
+          var fb = document.getElementById("boot-fallback");
+          if (fb) show("JARVIS DID NOT START", "The app bundle loaded but rendered nothing. Device: " + navigator.userAgent);
+        }, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
