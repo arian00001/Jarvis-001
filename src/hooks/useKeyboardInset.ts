@@ -3,11 +3,6 @@ import { useEffect, useState } from "react";
 // On Android the webview usually shrinks when the keyboard opens; when it pans
 // instead, this reports the hidden height so the layout can lift the command bar.
 export function useKeyboardInset(): number {
-import { useEffect, useState } from "react";
-
-// On Android the webview usually shrinks when the keyboard opens; when it pans
-// instead, this reports the hidden height so the layout can lift the command bar.
-export function useKeyboardInset(): number {
   const [inset, setInset] = useState(0);
 
   useEffect(() => {
