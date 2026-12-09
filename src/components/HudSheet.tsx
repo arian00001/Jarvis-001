@@ -58,9 +58,9 @@ import { HudSelect } from "./HudSelect";
 import {
   apiUrl,
   getConfiguredBackendUrl,
-import { getGeminiApiKey, setGeminiApiKey } from "../utils/geminiClient";
   setConfiguredBackendUrl,
 } from "../utils/api";
+import { getGeminiApiKey, setGeminiApiKey } from "../utils/geminiClient";
 import {
   executeHudAction,
   isSafeActionHref,
